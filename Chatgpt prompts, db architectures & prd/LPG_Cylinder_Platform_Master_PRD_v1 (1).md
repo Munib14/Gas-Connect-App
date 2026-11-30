@@ -1,8 +1,8 @@
 # Master Product Requirements Document (PRD)
 
 **Product:** LPG Cylinder Refill & Delivery Platform (working name)  
-**Version:** 1.1 — scheduled-pickup amendment to implementation baseline  
-**Date:** 29 November 2026  
+**Version:** 1.2 — scheduled-pickup requirements plus Codex/Antigravity engineering ownership  
+**Date:** 30 November 2026  
 **Owner:** Munib, entrepreneurship-course project  
 **Initial operating market:** Karachi, Pakistan  
 **Primary delivery target:** functional university demonstration in approximately 14 days  
@@ -22,6 +22,7 @@ The platform connects Karachi households that need their existing LPG cylinders 
 - Customer-approved features: Google/Facebook/email sign-up intent, preset cylinder sizes, saved/map addresses, transparent pricing, controlled rider bidding and comparison, rider profile/ETA, tracking, COD and future online payments.
 - Rider-independent onboarding; approved-partner assignment by system; partner confirmation; admin automated management plus manual override; anti-bypass order records.
 - Premium, minimalist, clear customer UX.
+- **Development ownership:** OpenAI **Codex owns all backend engineering** (Supabase migrations, RLS, Auth/business functions, pricing, scheduling dispatch, bidding, financial simulation, tests, typed contracts); Google **Antigravity owns all frontend engineering** (Expo customer/rider screens, Next.js partner/admin/public website, visual design and UI tests). Shared API contracts are authored and versioned by Codex; both agents work on isolated branches or sequentially in one clean worktree.
 
 ### Product success definition
 
@@ -285,19 +286,17 @@ On quote/order creation, filter partners by active/approved status, supported cy
 
 **Fallback if behind schedule:** preserve email authentication, seeded addresses, basic quote, persisted **ASAP and scheduled** orders, capacity-checked slot selection, a reliable **manual demo dispatch control** if automated scheduling is unavailable, controlled bidding, partner confirmation, admin overrides and simulated finance. Defer social login, live GPS, real geocoding/routing, push, advanced charts, wallet UI polish and public website ordering. **Never** defer role isolation, transactional bid assignment, slot validation or transparent demo labeling.
 
-## 17. Antigravity development instructions — phased work order
+## 17. Dual-agent development instructions — phased work order
 
-Use a single repository with `apps/mobile` (Expo), `apps/web` (Next.js public/admin/partner routes), `packages/shared` (types/validation), and `supabase/migrations`, `supabase/seed`, `supabase/functions`. Alternative structures are allowed if justified before coding. TypeScript strongly preferred throughout.
+Use one repository with `apps/mobile` (Expo), `apps/web` (Next.js public/admin/partner routes), Codex-owned `packages/contracts` and `packages/api-client` (types/validation/API wrapper), and `supabase/migrations`, `supabase/seed`, `supabase/functions`. Alternative structures are allowed if justified before coding. TypeScript strongly preferred throughout. Backend and frontend agents must **not edit the same files concurrently**; use separate branches/PRs or clean sequential handoffs.
 
-1. **Prompt A — foundation:** implement repo/tooling, environment-variable contract, shared design language, navigation shells, **scheduling domain types**, and build scripts. Verify both apps start before additional work.
-2. **Prompt B — backend:** create migration SQL, **schedule policies/slots/UTC fields**, RLS policies, seed test fixtures, Supabase typed client and server-side secure RPC. Write adversarial permission and concurrency tests; review schema before UI integration.
-3. **Prompt C — customer:** auth, preset cylinder selection, addresses, **ASAP vs scheduled pickup and slot availability**, quote and order creation; test with persisted data.
-4. **Prompt D — bidding/rider:** verification status, approval, online state, **idempotent scheduled dispatch and manual demo fallback**, order feed, controlled offers and atomic customer selection; concurrency tests.
-5. **Prompt E — partner/order:** assign approved partner, partner queue and mandatory confirmations; block skipped statuses.
-6. **Prompt F — finance/admin:** synthetic wallet, rider earnings, commission ledger, admin settings and overrides; reconcile independently.
-7. **Prompt G — website and QA:** landing page, complete journey, seeded demo credentials (non-sensitive), deployment instructions, test report.
+1. **Codex Backend B1 — repository foundation and API contract:** create shared repo/tooling, types (including scheduling), Supabase schema/migration/RLS foundation and backend checks. Publish a typed, versioned API handshake before frontend begins.
+2. **Antigravity Frontend F1 — interface foundation:** use the *same* repo and Codex-owned contracts to build Expo and Next.js shells, screens, visual system, mock adapters and UI tests. Do not edit schema/RPC/RLS.
+3. **Codex Backend B2+ — core business services:** implement and verify secure Auth, slot reservation/UTC handling, idempotent scheduled dispatch and manual fallback, customer orders, partner assignment, rider bidding/atomic selection, order-state transitions, admin overrides and simulated financial ledgers in focused stages.
+4. **Antigravity Frontend F2+ — integration:** connect real typed backend operations for customer/rider/partner/admin, replace mocks and verify all client states including missed pickup windows.
+5. **Joint integration reviews:** merge only verified changes; run end-to-end tests, security checks, build tests and demo rehearsals. Codex owns fixes to backend tests/contracts, Antigravity fixes UI; user approves cross-boundary changes.
 
-For **each** prompt: (a) explicitly list owned files and acceptance criteria; (b) ask Antigravity to summarize changes; (c) run build/typecheck/tests; (d) record errors and fixes; (e) commit to GitHub only after verification. Do not ask it to invent real LPG rates, license status or live banking integration.
+For **each** prompt: (a) explicitly list owned files and acceptance criteria; (b) require that agent to summarize changes; (c) run build/typecheck/tests; (d) record errors and fixes; (e) commit to GitHub only after verification and authorization. Do not ask either agent to invent real LPG rates, license status or live banking integration. The earlier combined **Antigravity Prompt 01 — Project Foundation** is superseded by the separate **Codex Backend Prompt 01** and **Antigravity Frontend Prompt 01**.
 
 ## 18. Open decisions / assumptions requiring explicit confirmation
 
