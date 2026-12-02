@@ -1,0 +1,21 @@
+# Backend issue and resolution log
+
+Record every development, test, environment, security, or integration issue here. Each entry includes when it occurred, relevant source files, the resolution status, and any API-contract impact.
+
+| ID | Occurred | Issue | Relevant source files | Resolution | API contract impact |
+|---|---|---|---|---|---|
+| ISSUE-001 | 2026-11-30 | Docker and the Supabase CLI were initially unavailable. | `tests/postgres.mjs`, `supabase/config.toml` | **Resolved**. Docker Desktop and Supabase CLI 3.4.0 installed. | None. |
+| ISSUE-002 | 2026-11-30 | Windows workspace symlink creation failed inside the sandbox during npm reinstall. | `package.json`, `package-lock.json` | **Resolved**. Reinstall completed with approved host permissions. | None. |
+| ISSUE-003 | 2026-11-30 | The first disposable PostgreSQL harness run stalled because Windows inherited process handles. | `tests/postgres.mjs` | **Resolved**. Child-process handling was corrected and the isolated test passed. | None. |
+| ISSUE-004 | 2026-11-30 | Local Supabase Studio was unavailable while Docker services were stopped. | `supabase/config.toml`, `docs/backend/B1.md` | **Resolved for hosted use**. Hosted project is linked and migrations are applied. Local Studio still requires `supabase start`. | None. |
+| ISSUE-005 | 2026-11-30 | Hosted migrations required explicit production mutation confirmation. | `supabase/migrations/20261130000100_foundation.sql`, `supabase/migrations/20261130000200_access.sql` | **Resolved**. Owner approved and both migrations were applied to project `upcugwveggehycpkipkf`. | None. |
+| ISSUE-006 | 2026-11-30 | Synthetic demo configuration was not part of `supabase db push` because seed files are local-stack seeds. | `supabase/seed.sql`, `supabase/migrations/20261130000300_demo_seed.sql` | **Resolved**. Synthetic demo configuration was promoted into a versioned migration and applied remotely. | None. |
+| ISSUE-007 | 2026-12-02 | No persistent repository issue log existed. | `docs/issues.md`, `AGENTS.md` | **Resolved**. This log and the required maintenance rule were added. | None. |
+
+## Open issues
+
+| ID | Occurred | Issue | Relevant source files | Resolution | API contract impact |
+|---|---|---|---|---|---|
+| ISSUE-008 | 2026-11-30 | Transactional business RPCs are not implemented yet. | `packages/contracts/src/operations.ts`, `supabase/migrations/20261130000100_foundation.sql` | **Unresolved / planned for B2**. | Contract signatures are published as typed operations and must be updated when behavior is implemented. |
+| ISSUE-009 | 2026-11-30 | Realtime, Storage signed routes, and full hosted Auth role tests remain incomplete. | `docs/api-contract/README.md`, `tests/supabase-http.mjs` | **Unresolved / planned for B2+**. | Realtime channel contracts are intentionally not published in B1. |
+
