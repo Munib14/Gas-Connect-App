@@ -11,6 +11,7 @@ Record every development, test, environment, security, or integration issue here
 | ISSUE-005 | 2026-11-30 | Hosted migrations required explicit production mutation confirmation. | `supabase/migrations/20261130000100_foundation.sql`, `supabase/migrations/20261130000200_access.sql` | **Resolved**. Owner approved and both migrations were applied to project `upcugwveggehycpkipkf`. | None. |
 | ISSUE-006 | 2026-11-30 | Synthetic demo configuration was not part of `supabase db push` because seed files are local-stack seeds. | `supabase/seed.sql`, `supabase/migrations/20261130000300_demo_seed.sql` | **Resolved**. Synthetic demo configuration was promoted into a versioned migration and applied remotely. | None. |
 | ISSUE-007 | 2026-12-02 | No persistent repository issue log existed. | `docs/issues.md`, `AGENTS.md` | **Resolved**. This log and the required maintenance rule were added. | None. |
+| ISSUE-010 | 2026-12-02 | Local Supabase CLI could not start PostgREST because image tag `v17.1` was unavailable from both configured registries. | `supabase/config.toml`, `tests/supabase-http.mjs`, `docs/backend/B1-verification.md` | **Unresolved environment blocker**. Core SQL tests pass. Re-run HTTP/RLS tests after a compatible CLI/image version is available. | None. |
 
 ## Open issues
 
