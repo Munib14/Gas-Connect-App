@@ -15,7 +15,7 @@
     "test:db": "node tests/postgres.mjs"
   },
   "devDependencies": {
-    "supabase": "3.4.0",
+    "supabase": "3.5.0",
     "typescript": "5.9.3"
   }
 }
