@@ -55,6 +55,12 @@ try {
   Order.parse(JSON.parse(orderJson));
   operations.preview_order.output.parse(JSON.parse(previewJson));
   console.log("B2 preview_order and create_order results passed strict runtime contract parsing.");
+  const schedule = run("psql", [...sql, "-At", "-f", "supabase/tests/b2_schedule_dispatch.sql"]);
+  const availabilityJson = schedule.stdout.match(/B2_AVAIL_JSON=(\{[^\r\n]+\})/)?.[1];
+  if (!availabilityJson) throw new Error("B2 availability JSON sentinel was not emitted");
+  const { PickupSlot, page } = await import("@gas-connect/contracts");
+  page(PickupSlot).parse(JSON.parse(availabilityJson));
+  console.log("B2 availability result passed strict runtime contract parsing.");
   console.log("Seed replay and PostgreSQL foundation assertions passed.");
 } finally {
   if (running) run("pg_ctl", ["-D", data, "-m", "fast", "-w", "stop"]);
