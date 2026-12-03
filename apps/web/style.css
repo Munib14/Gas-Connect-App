@@ -1,0 +1,180 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f4eb;
+  color: #173d34;
+  font:
+    16px/1.55 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+header,
+footer,
+main {
+  max-width: 1160px;
+  margin: auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 5%;
+  border-bottom: 1px solid #c6cec1;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 750;
+  font-size: 22px;
+  letter-spacing: -0.05em;
+}
+.brand img {
+  border-radius: 10px;
+}
+#role {
+  font-weight: 600;
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 64px 5%;
+  align-items: start;
+}
+.intro {
+  padding: 48px 36px;
+  background: #113f37;
+  color: #fff5d9;
+  border-radius: 18px 0 0 18px;
+  min-height: 395px;
+}
+.intro small {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: #f9cd77;
+}
+.intro h1 {
+  font:
+    normal clamp(40px, 6vw, 80px)/1 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  margin: 40px 0 20px;
+}
+.intro p {
+  max-width: 32ch;
+}
+.route {
+  margin-top: 38px;
+  color: #f8b860;
+}
+.panel {
+  background: #fff;
+  border: 1px solid #ced3c7;
+  padding: 32px;
+  border-radius: 0 18px 18px 0;
+  min-height: 395px;
+}
+h2 {
+  margin: 0 0 18px;
+  letter-spacing: -0.035em;
+}
+label {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+input,
+select,
+button {
+  font: inherit;
+  border-radius: 7px;
+  min-height: 45px;
+}
+input,
+select {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #829286;
+}
+button {
+  background: #145644;
+  color: white;
+  border: 0;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+button.secondary {
+  background: #edf2e8;
+  color: #173d34;
+}
+button:disabled {
+  opacity: 0.6;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #bb6616;
+  outline-offset: 3px;
+}
+nav,
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+article {
+  padding: 14px 0;
+  border-top: 1px solid #cbd4c6;
+  overflow-wrap: anywhere;
+}
+article p {
+  margin: 0.3em 0;
+}
+footer {
+  font-size: 14px;
+  padding: 0 5% 32px;
+  color: #43584d;
+}
+#message:empty,
+#connection:empty {
+  display: none;
+}
+#connection {
+  text-align: center;
+  background: #ffe7b7;
+  padding: 10px;
+}
+#message {
+  border-left: 3px solid #cc842b;
+  padding-left: 12px;
+}
+@media (max-width: 760px) {
+  main {
+    display: block;
+    padding: 20px 4%;
+  }
+  .intro {
+    min-height: auto;
+    border-radius: 14px 14px 0 0;
+    padding: 22px;
+  }
+  .intro h1 {
+    margin: 14px 0;
+  }
+  .route {
+    display: none;
+  }
+  .panel {
+    min-height: 0;
+    border-radius: 0 0 14px 14px;
+    padding: 22px;
+  }
+  header {
+    padding: 14px 4%;
+  }
+}
