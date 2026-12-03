@@ -1,6 +1,6 @@
 # Antigravity integration contract · 0.1.0
 
-B1 publishes a **typed mock-adapter contract**. Every operation below is reserved and unimplemented on the server. The database currently exposes scoped foundational reads and limited profile/address writes. There is no live order endpoint, scheduler, financial action or Realtime subscription in this version.
+B1 publishes a **typed mock-adapter contract**. B2 now implements the authenticated `preview_order` and `create_order` operations through narrow Supabase RPCs. The remaining operations below are reserved and unimplemented on the server. There is no scheduler, bidding, financial action or Realtime subscription in this version.
 
 Import entity schemas and inferred types from `@gas-connect/contracts`, strict named argument and success schemas from `@gas-connect/contracts/operations`, and `BackendAdapter`, `SchedulerAdapter`, `Input<K>`, `Output<K>` from `@gas-connect/api-client`. The exports are workspace TypeScript source. The schema definitions specify every property, enum, nullable field and numeric bound. Use an adapter method per operation, taking one object with the exact snake_case keys below. No positional parameters. Future transport must preserve these shapes and normalize PostgreSQL timestamps to UTC with Z. A mock may implement only its screen's `Pick<BackendAdapter, ...>`.
 
@@ -51,3 +51,9 @@ const mockAvailability: Pick<BackendAdapter, "list_pickup_availability"> = {
 No client subscribes to raw tables in B1. Future authorized notifications should invalidate and refetch the scoped projection using the current session. Never expose addresses or ledgers through a channel. On reconnect, refetch order and timeline. Transport/channel names will ship with a verified integration version. B1 mocks can refresh after a local action.
 
 Role guards in the table are requirements for future server behavior. The SQL access matrix and evidence are in [the B1 report](../backend/B1.md). Version any change to a published signature, provide migration notes and obtain review before Antigravity adopts it.
+
+## B2 implemented RPC behavior
+
+Authenticated customers call `app_private.preview_order(size_id, address_id, fulfillment_mode, slot_id)` and then `app_private.create_order(size_id, address_id, fulfillment_mode, slot_id, quote_id, payment_method, idempotency_key)`. The preview chooses the nearest approved active synthetic partner with an active size tariff, validates the address against an enabled Karachi demo zone, and returns integer-paisa price bounds with a ten-minute expiry. Order creation revalidates the quote, snapshots the address and tariff, creates ASAP orders in `bidding_open`, creates scheduled orders in `scheduled`, and reserves scheduled capacity under a row lock. Repeating an identical create request with the same key returns the original result. Reusing a key with a different quote or payment method returns a conflict. The RPCs never expose private tables or service-role credentials.
+
+The B2 functions are implemented in `supabase/migrations/20261203000100_b2_quote_and_order.sql`. The full bid, dispatch, lifecycle, settlement, notification, location and admin workflows remain mocked or planned.

@@ -45,6 +45,7 @@ try {
   }
   for (let i = 0; i < 2; i++) run("psql", [...sql, "-1", "-f", "supabase/seed.sql"]);
   run("psql", [...sql, "-f", "supabase/tests/foundation.sql"]);
+  run("psql", [...sql, "-f", "supabase/tests/b2_quote_order.sql"]);
   console.log("Seed replay and PostgreSQL foundation assertions passed.");
 } finally {
   if (running) run("pg_ctl", ["-D", data, "-m", "fast", "-w", "stop"]);
