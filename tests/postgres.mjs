@@ -22,6 +22,7 @@ function run(bin, args, input) {
   const stdio = bin === "pg_ctl" ? "ignore" : ["pipe", "pipe", "pipe"];
   const result = spawnSync(bin, args, { env, input, timeout: 60000, encoding: "utf8", stdio });
   if (result.error || result.status !== 0) throw new Error(result.error?.message ?? (result.stderr || result.stdout || bin + " failed"));
+  return result;
 }
 const sql = ["-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", port, "-U", "postgres", "-d", "postgres"];
 let running = false;
@@ -45,7 +46,15 @@ try {
   }
   for (let i = 0; i < 2; i++) run("psql", [...sql, "-1", "-f", "supabase/seed.sql"]);
   run("psql", [...sql, "-f", "supabase/tests/foundation.sql"]);
-  run("psql", [...sql, "-f", "supabase/tests/b2_quote_order.sql"]);
+  const b2 = run("psql", [...sql, "-At", "-f", "supabase/tests/b2_quote_order.sql"]);
+  const orderJson = b2.stdout.match(/B2_ORDER_JSON=(\{[^\r\n]+\})/)?.[1];
+  const previewJson = b2.stdout.match(/B2_PREVIEW_JSON=(\{[^\r\n]+\})/)?.[1];
+  if (!orderJson || !previewJson) throw new Error("B2 contract JSON sentinel was not emitted");
+  const { Order } = await import("@gas-connect/contracts");
+  const { operations } = await import("@gas-connect/contracts/operations");
+  Order.parse(JSON.parse(orderJson));
+  operations.preview_order.output.parse(JSON.parse(previewJson));
+  console.log("B2 preview_order and create_order results passed strict runtime contract parsing.");
   console.log("Seed replay and PostgreSQL foundation assertions passed.");
 } finally {
   if (running) run("pg_ctl", ["-D", data, "-m", "fast", "-w", "stop"]);

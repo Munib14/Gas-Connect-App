@@ -22,9 +22,14 @@ This increment implements only quote preview and transactional order creation.
 - Idempotent order creation. An identical retry returns the original result. Reuse of a key with a different quote or payment method conflicts.
 - Narrow authenticated RPC permissions. Private quote and ledger tables remain inaccessible to clients.
 
+## Verification remediation
+
+Review of commit `b566300` found two integration defects. The B2 functions were only executable in `app_private`, which is outside the configured PostgREST schema list, and the returned JSON was not valid against the strict published schemas. The forward-only migration `20261204000100_b2_public_rpc_contract_fix.sql` adds `public.preview_order` and `public.create_order` wrappers with browser argument names, revokes authenticated and anonymous `EXECUTE` on all internal helpers, and emits exact projections with UTC `Z` timestamps. The original B2 migration was not rewritten.
+
 ## Modified files
 
 - `supabase/migrations/20261203000100_b2_quote_and_order.sql`
+- `supabase/migrations/20261204000100_b2_public_rpc_contract_fix.sql`
 - `supabase/tests/b2_quote_order.sql`
 - `tests/postgres.mjs`
 - `packages/contracts/src/operations.ts`
@@ -38,14 +43,14 @@ This increment implements only quote preview and transactional order creation.
 |---|---|
 | `npm run typecheck` | Passed after the final B2 contract edit. |
 | `npm test` | Passed after the final B2 contract edit, 5 tests and 0 failures. |
-| `npm run test:db` | Passed after the B2 migration and test changes. It applies all four migrations to a fresh PostgreSQL 18.6 cluster, replays the seed twice, and runs the foundation plus B2 assertions. |
-| B2 SQL assertions | Passed. Covered authenticated customer access, missing address, outside-zone rejection, ASAP `bidding_open`, scheduled `scheduled`, slot reservation, idempotent retry, and anonymous RPC denial. |
+| `npm run test:db` | Passed after the B2 migration and forward-only contract fix. It applies all five migrations to a fresh PostgreSQL 18.6 cluster, replays the seed twice, runs foundation plus B2 assertions, and parses actual preview/order JSON through strict Zod schemas. |
+| B2 SQL assertions | Passed. Covered effective function grants, authenticated customer access, noncustomer denial, cross-customer address isolation, missing address, outside-zone rejection, ASAP `bidding_open`, scheduled `scheduled`, slot contention, stale quote rejection, idempotent retry, and anonymous RPC denial. |
 | Local Supabase HTTP/PostgREST | Not run. CLI 3.5.0 still cannot obtain PostgREST image `v17.1` from the configured registries. |
 | Hosted Supabase | Not changed in this increment. Applying the new migration remotely requires explicit owner approval. |
 
 ## PWA compatibility
 
-The RPCs use Supabase Auth identity and return JSON suitable for browser clients. No service-role key, native API, Capacitor dependency, or background GPS behavior was added. CORS, browser JWT integration, and HTTP execution remain unverified until the local PostgREST image issue is resolved.
+The public wrappers use Supabase Auth identity and return JSON suitable for browser clients. No service-role key, native API, Capacitor dependency, or background GPS behavior was added. CORS, browser JWT integration, and HTTP execution remain unverified until the local PostgREST image issue is resolved. The hosted project was not mutated during this increment.
 
 ## Implemented versus remaining
 
