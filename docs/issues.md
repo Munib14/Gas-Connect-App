@@ -21,6 +21,10 @@ Record every development, test, environment, security, or integration issue here
 
 ## Open issues
 
+- 2026-12-04 · Rider bidding HTTP regression initially expected 404 for SQLSTATE `P0002`. Local PostgREST returned HTTP 500 with that code. Resolved in `tests/rider-bidding-http.mjs` by asserting the actual status and code. The adapter mapping is documented in `docs/api-contract/README.md`.
+- 2026-12-04 · Rider feed and bid lists support the first page. Cursor continuation remains open in `supabase/migrations/20261204000300_b2_rider_bidding.sql`. The API handshake documents the current transport limitation.
+- 2026-12-04 · Local Supabase started successfully during rider bidding verification. ISSUE-012 did not recur on this stack.
+
 | ID | Occurred | Issue | Relevant source files | Resolution | API contract impact |
 |---|---|---|---|---|---|
 | ISSUE-008 | 2026-11-30 | Transactional business RPCs are not implemented yet. | `packages/contracts/src/operations.ts`, `supabase/migrations/20261130000100_foundation.sql` | **Unresolved / planned for B2**. | Contract signatures are published as typed operations and must be updated when behavior is implemented. |
